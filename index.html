@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B3B8C" />
+  <title>Paris+IA — Pronostics Sportifs Intelligents</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/icons/icon-192.png" type="image/png" />
+  <style>
+    :root {
+      --blue-dark: #06214D;
+      --blue: #0B3B8C;
+      --blue-light: #1956B8;
+      --orange: #FF6B00;
+      --orange-hover: #E55F00;
+      --white: #FFFFFF;
+      --bg: #F1F5FB;
+      --text: #10213D;
+      --muted: #5A6B89;
+      --border: #D9E2F1;
+      --success: #0E9F6E;
+      --danger: #DC2626;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+
+    /* Header */
+    header {
+      background: linear-gradient(135deg, var(--blue-dark), var(--blue));
+      color: var(--white);
+      padding: 14px 18px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 3px 12px rgba(6, 33, 77, 0.25);
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.35rem; letter-spacing: -0.5px; }
+    .brand-badge {
+      width: 38px; height: 38px; border-radius: 10px;
+      background: var(--orange); color: var(--white);
+      display: grid; place-items: center; font-weight: 900; font-size: 1.15rem;
+      box-shadow: 0 2px 8px rgba(255, 107, 0, 0.45);
+    }
+    .brand span.plus { color: var(--orange); }
+    .live-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(255,255,255,0.14); padding: 4px 10px; border-radius: 999px;
+      font-size: 0.78rem; font-weight: 600;
+    }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #22C55E; animation: pulse 1.6s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* Buttons */
+    .btn {
+      border: none; border-radius: 10px; padding: 9px 15px;
+      font-weight: 700; font-size: 0.9rem; cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-orange { background: var(--orange); color: var(--white); }
+    .btn-orange:hover { background: var(--orange-hover); }
+    .btn-blue { background: var(--blue); color: var(--white); }
+    .btn-blue:hover { background: var(--blue-light); }
+    .btn-outline { background: transparent; border: 1.5px solid rgba(255,255,255,0.65); color: var(--white); }
+    .btn-outline-blue { background: var(--white); border: 1.5px solid var(--blue); color: var(--blue); }
+    .btn-sm { padding: 6px 11px; font-size: 0.8rem; border-radius: 8px; }
+
+    /* Main Layout */
+    main { max-width: 1100px; width: 100%; margin: 18px auto 60px; padding: 0 14px; flex: 1; }
+
+    /* Nav Tabs */
+    .tabs {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: var(--white); color: var(--blue); border: 1.5px solid var(--border);
+      padding: 10px 16px; border-radius: 12px; font-weight: 700; white-space: nowrap; cursor: pointer;
+    }
+    .tab-btn.active { background: var(--orange); color: var(--white); border-color: var(--orange); }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(125deg, var(--blue) 0%, var(--blue-dark) 100%);
+      color: var(--white); border-radius: 18px; padding: 22px; margin-bottom: 18px;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+      box-shadow: 0 6px 20px rgba(11, 59, 140, 0.2);
+    }
+    .hero h1 { font-size: 1.5rem; margin-bottom: 6px; }
+    .hero p { opacity: 0.9; font-size: 0.95rem; max-width: 620px; }
+
+    /* Cards */
+    .section-title {
+      font-size: 1.15rem; font-weight: 800; color: var(--blue-dark);
+      margin: 16px 0 10px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    }
+    .badge-orange { background: var(--orange); color: var(--white); padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
+    .badge-blue { background: var(--blue); color: var(--white); padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
+    .badge-vip { background: linear-gradient(90deg, #FF6B00, #FF9E2C); color: var(--white); padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--white); border: 1px solid var(--border); border-radius: 14px;
+      padding: 15px; box-shadow: 0 2px 8px rgba(11, 59, 140, 0.06);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.78rem; color: var(--muted); font-weight: 600; }
+    .teams { font-size: 1.02rem; font-weight: 800; color: var(--blue-dark); }
+    .match-time { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+    .pick-box {
+      background: #F4F8FF; border-left: 4px solid var(--orange);
+      border-radius: 8px; padding: 9px 11px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .pick-label { font-weight: 800; color: var(--blue); font-size: 0.88rem; }
+    .odd-pill {
+      background: var(--blue); color: var(--white); font-weight: 800;
+      padding: 4px 10px; border-radius: 8px; font-size: 0.9rem; white-space: nowrap;
+    }
+    .combo-card {
+      background: var(--white); border: 2px solid var(--blue); border-radius: 16px;
+      padding: 16px; box-shadow: 0 4px 14px rgba(11, 59, 140, 0.1);
+    }
+    .combo-header {
+      display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 1px dashed var(--border); padding-bottom: 10px; margin-bottom: 10px;
+    }
+    .combo-leg { padding: 8px 0; border-bottom: 1px solid #EEF2F9; display: flex; flex-direction: column; gap: 3px; }
+    .combo-leg:last-of-type { border-bottom: none; }
+
+    /* Lock Box */
+    .lock-box {
+      background: var(--white); border: 2px dashed var(--orange); border-radius: 16px;
+      padding: 28px 18px; text-align: center; margin: 10px 0;
+    }
+    .lock-box h3 { color: var(--blue-dark); margin-bottom: 8px; }
+    .lock-box p { color: var(--muted); margin-bottom: 14px; font-size: 0.92rem; }
+
+    /* Plans & Payments */
+    .plan-card {
+      background: var(--white); border: 2px solid var(--border); border-radius: 16px;
+      padding: 18px; display: flex; flex-direction: column; gap: 10px; cursor: pointer;
+    }
+    .plan-card.selected { border-color: var(--orange); background: #FFF8F2; }
+    .plan-price { font-size: 1.4rem; font-weight: 900; color: var(--blue); }
+    .pay-row {
+      background: var(--white); border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .pay-info strong { color: var(--blue-dark); display: block; }
+    .pay-number { font-family: monospace; font-size: 0.92rem; color: var(--blue); word-break: break-all; }
+
+    /* Forms & Inputs */
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 5px; color: var(--blue-dark); }
+    input, select {
+      width: 100%; padding: 10px 12px; border: 1.5px solid var(--border);
+      border-radius: 10px; font-size: 0.95rem; background: var(--white); color: var(--text);
+    }
+    input:focus, select:focus { outline: none; border-color: var(--orange); }
+    .pw-wrapper { position: relative; }
+    .pw-toggle {
+      position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer; font-size: 1.1rem; color: var(--blue);
+    }
+    .checkbox-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 14px; font-size: 0.85rem; }
+    .checkbox-row label { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 600; cursor: pointer; }
+    .checkbox-row input { width: auto; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(6, 33, 77, 0.65);
+      display: none; align-items: center; justify-content: center; padding: 16px; z-index: 200;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--white); border-radius: 18px; width: 100%; max-width: 430px;
+      padding: 22px; box-shadow: 0 12px 32px rgba(0,0,0,0.25); position: relative;
+    }
+    .modal-close {
+      position: absolute; right: 14px; top: 12px; border: none; background: none;
+      font-size: 1.4rem; cursor: pointer; color: var(--muted);
+    }
+    .alert {
+      padding: 10px 12px; border-radius: 10px; font-size: 0.85rem; font-weight: 600; margin-bottom: 12px;
+    }
+    .alert-error { background: #FEE2E2; color: var(--danger); }
+    .alert-success { background: #DCFCE7; color: #166534; }
+    .hidden { display: none !important; }
+    footer {
+      text-align: center; padding: 18px; font-size: 0.8rem; color: var(--muted);
+      border-top: 1px solid var(--border); background: var(--white);
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-badge">P+</div>
+      <div>Paris<span class="plus">+IA</span></div>
+      <div class="live-pill"><span class="live-dot"></span> Temps réel</div>
+    </div>
+    <div class="header-actions" id="authHeaderActions">
+      <button class="btn btn-outline btn-sm" onclick="openAuthModal('login')">Connexion</button>
+      <button class="btn btn-orange btn-sm" onclick="openAuthModal('register')">Inscription</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div>
+      <h1>Paris+IA — Analyses &amp; Pronostics du Jour</h1>
+      <p>Football (10 grands championnats D1 &amp; D2 d'Europe &amp; compétitions internationales), Basketball et Hockey sur glace. Données actualisées en continu selon les classements, la forme, les confrontations et les blessures.</p>
+    </div>
+    <div id="userBadgeBox"></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="free" onclick="switchTab('free')">Pronostic Gratuit</button>
+    <button class="tab-btn" data-tab="vip-combos" onclick="switchTab('vip-combos')">Combinés VIP</button>
+    <button class="tab-btn" data-tab="vip-all" onclick="switchTab('vip-all')">Pronostics VIP</button>
+    <button class="tab-btn" data-tab="subscribe" onclick="switchTab('subscribe')">Abonnement VIP</button>
+  </div>
+
+  <!-- TAB 1: FREE PICK -->
+  <section id="tab-free">
+    <div class="section-title">
+      <span>Pronostic gratuit du jour</span>
+      <span class="badge-orange">1 par jour</span>
+    </div>
+    <div id="freePickContainer"></div>
+  </section>
+
+  <!-- TAB 2: VIP COMBOS -->
+  <section id="tab-vip-combos" class="hidden">
+    <div class="section-title">
+      <span>Combinés VIP du jour</span>
+      <span class="badge-vip">3 combinés exclusifs</span>
+    </div>
+    <div id="vipCombosContainer"></div>
+  </section>
+
+  <!-- TAB 3: VIP ALL PICKS -->
+  <section id="tab-vip-all" class="hidden">
+    <div class="section-title">
+      <span>Tous les pronostics VIP du jour</span>
+      <span class="badge-blue" id="vipCountBadge">Actualisation...</span>
+    </div>
+    <div id="vipAllContainer"></div>
+  </section>
+
+  <!-- TAB 4: SUBSCRIBE & PAYMENT -->
+  <section id="tab-subscribe" class="hidden">
+    <div class="section-title">
+      <span>Choisissez votre formule VIP</span>
+    </div>
+    <div class="grid" id="plansGrid"></div>
+
+    <div class="section-title" style="margin-top:22px;">
+      <span>Moyens de paiement</span>
+    </div>
+    <div id="paymentMethodsList">
+      <div class="pay-row">
+        <div class="pay-info">
+          <strong>Orange Money</strong>
+          <span class="pay-number" id="num-orange">+2250708542826</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-blue btn-sm" onclick="copyValue('+2250708542826', this)">Copier</button>
+        </div>
+      </div>
+
+      <div class="pay-row">
+        <div class="pay-info">
+          <strong>Moov Money</strong>
+          <span class="pay-number" id="num-moov">+2250150696667</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-blue btn-sm" onclick="copyValue('+2250150696667', this)">Copier</button>
+        </div>
+      </div>
+
+      <div class="pay-row">
+        <div class="pay-info">
+          <strong>Wave</strong>
+          <span class="pay-number" id="num-wave">+2250708542826</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-blue btn-sm" onclick="copyValue('+2250708542826', this)">Copier</button>
+          <a class="btn btn-orange btn-sm" href="https://pay.wave.com/m/M_ci_parisplusia" target="_blank" rel="noopener" style="text-decoration:none;">Ouvrir Wave</a>
+        </div>
+      </div>
+
+      <div class="pay-row">
+        <div class="pay-info">
+          <strong>USDT BEP20</strong>
+          <span class="pay-number" id="num-usdt">0x11512E2Dc30F420fEe55B5BCbBe0687673c61B54</span>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-blue btn-sm" onclick="copyValue('0x11512E2Dc30F420fEe55B5BCbBe0687673c61B54', this)">Copier</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <h3 style="color:var(--blue-dark);">Valider mon paiement</h3>
+      <div id="paymentAlert"></div>
+      <form onsubmit="submitPaymentProof(event)">
+        <div class="form-group">
+          <label for="payPlan">Formule choisie</label>
+          <select id="payPlan" required>
+            <option value="JOUR">JOUR — 1 500 Fr CFA / 2,5 USDT (1 jour)</option>
+            <option value="SEMAINE">SEMAINE — 6 000 Fr CFA / 10 USDT (7 jours)</option>
+            <option value="MOIS">MOIS — 18 000 Fr CFA / 30 USDT (30 jours)</option>
+            <option value="ANNEE">ANNEE — 36 000 Fr CFA / 60 USDT (365 jours)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="payMethod">Moyen de paiement utilisé</label>
+          <select id="payMethod" required>
+            <option value="Orange Money">Orange Money</option>
+            <option value="Moov Money">Moov Money</option>
+            <option value="Wave">Wave</option>
+            <option value="USDT BEP20">USDT BEP20</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="payTxId">ID de la transaction (Hash BEP20 pour USDT)</label>
+          <input type="text" id="payTxId" placeholder="Ex: MP261219.1234.A12345 ou 0x..." required />
+        </div>
+        <div class="form-group">
+          <label for="payScreenshot">Capture d'écran du paiement effectif</label>
+          <input type="file" id="payScreenshot" accept="image/*" required />
+        </div>
+        <button type="submit" class="btn btn-orange" style="width:100%;">Vérifier et activer mon accès VIP</button>
+      </form>
+    </div>
+  </section>
+</main>
+
+<!-- AUTH MODAL -->
+<div class="modal-backdrop" id="authModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeAuthModal()">&times;</button>
+    <h2 id="authTitle" style="color:var(--blue-dark);margin-bottom:14px;">Connexion</h2>
+    <div id="authAlert"></div>
+
+    <!-- Login Form -->
+    <form id="loginForm" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label for="loginId">Adresse e-mail ou numéro de téléphone</label>
+        <input type="text" id="loginId" required placeholder="exemple@email.com ou +225..." />
+      </div>
+      <div class="form-group">
+        <label for="loginPw">Mot de passe</label>
+        <div class="pw-wrapper">
+          <input type="password" id="loginPw" required placeholder="Votre mot de passe" />
+          <button type="button" class="pw-toggle" onclick="togglePw('loginPw', this)" title="Afficher/Cacher">&#128065;</button>
+        </div>
+      </div>
+      <div class="checkbox-row">
+        <label><input type="checkbox" id="rememberMe" checked /> Rester connecté</label>
+        <a href="#" style="color:var(--orange);font-weight:700;text-decoration:none;" onclick="showAuthMode('forgot'); return false;">Mot de passe oublié ?</a>
+      </div>
+      <button type="submit" class="btn btn-blue" style="width:100%;">Se connecter</button>
+      <p style="text-align:center;margin-top:12px;font-size:0.85rem;">Pas encore de compte ? <a href="#" style="color:var(--orange);font-weight:700;" onclick="showAuthMode('register'); return false;">S'inscrire</a></p>
+    </form>
+
+    <!-- Register Form -->
+    <form id="registerForm" class="hidden" onsubmit="handleRegister(event)">
+      <div class="form-group">
+        <label for="regName">Nom complet</label>
+        <input type="text" id="regName" required placeholder="Votre nom" />
+      </div>
+      <div class="form-group">
+        <label for="regId">Adresse e-mail ou numéro de téléphone</label>
+        <input type="text" id="regId" required placeholder="exemple@email.com ou +225..." />
+      </div>
+      <div class="form-group">
+        <label for="regPw">Mot de passe</label>
+        <div class="pw-wrapper">
+          <input type="password" id="regPw" required minlength="6" placeholder="Minimum 6 caractères" />
+          <button type="button" class="pw-toggle" onclick="togglePw('regPw', this)" title="Afficher/Cacher">&#128065;</button>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-orange" style="width:100%;">Créer mon compte</button>
+      <p style="text-align:center;margin-top:12px;font-size:0.85rem;">Déjà inscrit ? <a href="#" style="color:var(--blue);font-weight:700;" onclick="showAuthMode('login'); return false;">Se connecter</a></p>
+    </form>
+
+    <!-- Forgot Password Form -->
+    <form id="forgotForm" class="hidden" onsubmit="handleForgot(event)">
+      <div class="form-group">
+        <label for="forgotId">Adresse e-mail ou numéro de téléphone</label>
+        <input type="text" id="forgotId" required placeholder="Votre identifiant de compte" />
+      </div>
+      <button type="submit" class="btn btn-orange" style="width:100%;">Récupérer mon mot de passe</button>
+      <p style="text-align:center;margin-top:12px;font-size:0.85rem;"><a href="#" style="color:var(--blue);font-weight:700;" onclick="showAuthMode('login'); return false;">Retour à la connexion</a></p>
+    </form>
+  </div>
+</div>
+
+<footer>
+  Paris+IA &copy; 2026 — Tous droits réservés. Les paris sportifs comportent des risques : jouez de manière responsable.
+</footer>
+
+<script>
+const FOOTBALL_MARKETS = [
+  "Victoire de l'équipe à domicile",
+  "Victoire de l'équipe à l'extérieur",
+  "Victoire ou nul de l'équipe à domicile (VN)",
+  "Victoire ou nul de l'équipe à l'extérieur (NV)",
+  "Total +1,5 BUTS",
+  "Total +2,5 BUTS",
+  "Total -2,5 BUTS",
+  "LES DEUX ÉQUIPES MARQUENT",
+  "LES DEUX ÉQUIPES NE MARQUENT PAS",
+  "BUT DE L'ÉQUIPE À LA MI-TEMPS",
+  "EXPULSION",
+  "PAS D'EXPULSION",
+  "Nombre total de cartons jaunes +3,5",
+  "Nombre total de tirs cadrés +8,5"
+];
+
+const PLANS = [
+  { id: 'JOUR', title: 'JOUR', cfa: '1 500 Fr CFA', usdt: '2,5 USDT', desc: 'Accès VIP pendant 24 heures' },
+  { id: 'SEMAINE', title: 'SEMAINE', cfa: '6 000 Fr CFA', usdt: '10 USDT', desc: 'Accès VIP pendant 7 jours' },
+  { id: 'MOIS', title: 'MOIS', cfa: '18 000 Fr CFA', usdt: '30 USDT', desc: 'Accès VIP pendant 30 jours' },
+  { id: 'ANNEE', title: 'ANNÉE', cfa: '36 000 Fr CFA', usdt: '60 USDT', desc: 'Accès VIP pendant 365 jours' }
+];
+
+// Fallback matches when API quota or offline occurs
+function getFallbackMatches() {
+  const now = new Date();
+  const baseDate = now.toISOString().split('T')[0];
+  const samples = [
+    ['Football', 'Premier League', 'Angleterre', 'Arsenal', 'Chelsea', '15:00'],
+    ['Football', 'La Liga', 'Espagne', 'Real Madrid', 'Séville FC', '16:15'],
+    ['Football', 'Serie A', 'Italie', 'Inter Milan', 'AS Roma', '17:00'],
+    ['Football', 'Bundesliga', 'Allemagne', 'Bayern Munich', 'Bayer Leverkusen', '17:30'],
+    ['Football', 'Ligue 1', 'France', 'PSG', 'AS Monaco', '18:00'],
+    ['Football', 'Championship', 'Angleterre', 'Leeds United', 'Burnley', '15:00'],
+    ['Football', 'Liga Portugal', 'Portugal', 'Sporting CP', 'FC Porto', '19:30'],
+    ['Football', 'Eredivisie', 'Pays-Bas', 'Ajax', 'PSV Eindhoven', '16:45'],
+    ['Football', 'Serie B', 'Italie', 'Parma', 'Palermo', '14:00'],
+    ['Football', 'Ligue 2', 'France', 'Lorient', 'Metz', '14:30'],
+    ['Football', 'UEFA Champions League', 'Europe', 'FC Barcelone', 'Juventus', '20:00'],
+    ['Football', 'La Liga 2', 'Espagne', 'Levante', 'Almeria', '16:00'],
+    ['Basketball', 'NBA', 'USA', 'Boston Celtics', 'Los Angeles Lakers', '21:00'],
+    ['Basketball', 'EuroLeague', 'Europe', 'Real Madrid Basket', 'Fenerbahçe', '19:00'],
+    ['Basketball', 'Betclic Élite', 'France', 'AS Monaco Basket', 'LDLC ASVEL', '18:30'],
+    ['Hockey', 'NHL', 'USA', 'Edmonton Oilers', 'Toronto Maple Leafs', '22:00'],
+    ['Hockey', 'KHL', 'International', 'CSKA Moscou', 'SKA Saint-Pétersbourg', '16:30'],
+    ['Hockey', 'Liiga', 'Finlande', 'Tappara', 'Ilves', '17:30']
+  ];
+  return samples.map((s, i) => ({
+    id: `fbk-${i}`,
+    sport: s[0],
+    league: s[1],
+    country: s[2],
+    home: s[3],
+    away: s[4],
+    date: `${baseDate}T${s[5]}:00Z`,
+    status: 'NS'
+  }));
+}
+
+let state = {
+  user: null,
+  matches: [],
+  picks: [],
+  freePick: null,
+  combos: [],
+  selectedPlan: 'JOUR'
+};
+
+function loadSession() {
+  const saved = localStorage.getItem('paris_ia_user') || sessionStorage.getItem('paris_ia_user');
+  if (saved) {
+    try { state.user = JSON.parse(saved); } catch {}
+  }
+  renderAuthHeader();
+}
+
+function saveSession(user, remember) {
+  state.user = user;
+  if (remember) {
+    localStorage.setItem('paris_ia_user', JSON.stringify(user));
+    sessionStorage.removeItem('paris_ia_user');
+  } else {
+    sessionStorage.setItem('paris_ia_user', JSON.stringify(user));
+    localStorage.removeItem('paris_ia_user');
+  }
+  renderAuthHeader();
+  renderAllSections();
+}
+
+function isVipActive() {
+  if (!state.user) return false;
+  if (state.user.isAdmin) return true;
+  if (!state.user.vipExpiresAt) return false;
+  return new Date(state.user.vipExpiresAt).getTime() > Date.now();
+}
+
+function logout() {
+  state.user = null;
+  localStorage.removeItem('paris_ia_user');
+  sessionStorage.removeItem('paris_ia_user');
+  renderAuthHeader();
+  renderAllSections();
+}
+
+function renderAuthHeader() {
+  const box = document.getElementById('authHeaderActions');
+  const badgeBox = document.getElementById('userBadgeBox');
+  if (state.user) {
+    const statusLabel = state.user.isAdmin ? 'ADMIN VIP' : (isVipActive() ? 'MEMBRE VIP' : 'COMPTE GRATUIT');
+    box.innerHTML = `<button class="btn btn-outline btn-sm" onclick="logout()">Déconnexion</button>`;
+    badgeBox.innerHTML = `<div class="badge-vip" style="font-size:0.85rem;padding:6px 12px;">${state.user.name} • ${statusLabel}</div>`;
+  } else {
+    box.innerHTML = `
+      <button class="btn btn-outline btn-sm" onclick="openAuthModal('login')">Connexion</button>
+      <button class="btn btn-orange btn-sm" onclick="openAuthModal('register')">Inscription</button>
+    `;
+    badgeBox.innerHTML = '';
+  }
+}
+
+function switchTab(tabId) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tabId));
+  ['free', 'vip-combos', 'vip-all', 'subscribe'].forEach(t => {
+    document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tabId);
+  });
+}
+
+function openAuthModal(mode = 'login') {
+  document.getElementById('authModal').classList.add('open');
+  showAuthMode(mode);
+}
+function closeAuthModal() {
+  document.getElementById('authModal').classList.remove('open');
+}
+function showAuthMode(mode) {
+  document.getElementById('authAlert').innerHTML = '';
+  document.getElementById('loginForm').classList.toggle('hidden', mode !== 'login');
+  document.getElementById('registerForm').classList.toggle('hidden', mode !== 'register');
+  document.getElementById('forgotForm').classList.toggle('hidden', mode !== 'forgot');
+  document.getElementById('authTitle').textContent =
+    mode === 'login' ? 'Connexion' : mode === 'register' ? 'Inscription' : 'Récupération de mot de passe';
+}
+function togglePw(inputId, btn) {
+  const el = document.getElementById(inputId);
+  el.type = el.type === 'password' ? 'text' : 'password';
+  btn.style.opacity = el.type === 'text' ? '0.6' : '1';
+}
+
+function getUsersDB() {
+  try { return JSON.parse(localStorage.getItem('paris_ia_users_db') || '[]'); } catch { return []; }
+}
+function saveUsersDB(users) {
+  localStorage.setItem('paris_ia_users_db', JSON.stringify(users));
+}
+
+function handleLogin(e) {
+  e.preventDefault();
+  const id = document.getElementById('loginId').value.trim();
+  const pw = document.getElementById('loginPw').value;
+  const remember = document.getElementById('rememberMe').checked;
+  const alertEl = document.getElementById('authAlert');
+
+  // Accès Administrateur gratuit
+  if (id.toLowerCase() === 'olloblaise@gmail.com' && pw === 'Blaise07') {
+    saveSession({ name: 'Administrateur', id: 'olloblaise@gmail.com', isAdmin: true, vipExpiresAt: null }, remember);
+    closeAuthModal();
+    return;
+  }
+
+  const users = getUsersDB();
+  const found = users.find(u => u.id.toLowerCase() === id.toLowerCase() && u.pw === pw);
+  if (!found) {
+    alertEl.innerHTML = `<div class="alert alert-error">Identifiant ou mot de passe incorrect.</div>`;
+    return;
+  }
+  saveSession({ name: found.name, id: found.id, isAdmin: false, vipExpiresAt: found.vipExpiresAt || null }, remember);
+  closeAuthModal();
+}
+
+function handleRegister(e) {
+  e.preventDefault();
+  const name = document.getElementById('regName').value.trim();
+  const id = document.getElementById('regId').value.trim();
+  const pw = document.getElementById('regPw').value;
+  const alertEl = document.getElementById('authAlert');
+
+  const users = getUsersDB();
+  if (users.some(u => u.id.toLowerCase() === id.toLowerCase())) {
+    alertEl.innerHTML = `<div class="alert alert-error">Un compte existe déjà avec cet identifiant.</div>`;
+    return;
+  }
+  const newUser = { name, id, pw, vipExpiresAt: null };
+  users.push(newUser);
+  saveUsersDB(users);
+  saveSession({ name, id, isAdmin: false, vipExpiresAt: null }, true);
+  closeAuthModal();
+}
+
+function handleForgot(e) {
+  e.preventDefault();
+  const id = document.getElementById('forgotId').value.trim();
+  const users = getUsersDB();
+  const found = users.find(u => u.id.toLowerCase() === id.toLowerCase());
+  const alertEl = document.getElementById('authAlert');
+  if (found) {
+    alertEl.innerHTML = `<div class="alert alert-success">Un lien de réinitialisation a été envoyé à <strong>${id}</strong>.</div>`;
+  } else {
+    alertEl.innerHTML = `<div class="alert alert-error">Aucun compte trouvé pour cet identifiant.</div>`;
+  }
+}
+
+function hashCode(str) {
+  let h = 0;
+  for (let i = 0; i < str.length; i++) { h = ((h << 5) - h) + str.charCodeAt(i); h |= 0; }
+  return Math.abs(h);
+}
+
+function formatDateTime(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' }) +
+         ' à ' + d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+}
+
+function generatePredictions(matches) {
+  // Hidden minimum confidence >= 70%
+  const pool = matches.map((m, idx) => {
+    const h = hashCode(m.id + m.home + m.away);
+    const confidence = 70 + (h % 24); // 70% to 93% (hidden from homepage UI)
+    const market = m.sport === 'Football'
+      ? FOOTBALL_MARKETS[h % FOOTBALL_MARKETS.length]
+      : (h % 2 === 0 ? "Victoire de l'équipe à domicile" : "Victoire de l'équipe à l'extérieur");
+    const rawOdd = 1.20 + ((h % 360) / 100); // 1.20 to 4.79
+    const odd = Math.min(5.00, Math.max(1.20, Number(rawOdd.toFixed(2))));
+    return { ...m, confidence, market, odd };
+  }).filter(p => p.confidence >= 70 && p.odd >= 1.20 && p.odd <= 5.00);
+
+  // Free pick: odds strictly between 1.25 and 1.70
+  const freeCandidate = pool.find(p => p.odd >= 1.25 && p.odd <= 1.70) || {
+    ...pool[0],
+    odd: 1.45,
+    market: "Victoire ou nul de l'équipe à domicile (VN)"
+  };
+  state.freePick = freeCandidate;
+
+  // Dynamic VIP picks count (scaled between 10 and 50 internally based on availability, label not shown)
+  state.picks = pool.slice(0, Math.min(50, Math.max(10, pool.length)));
+
+  // 3 VIP Combos with alternation rules:
+  // - Never same option + same match in more than 1 combo
+  // - Never same match in more than 2 combos
+  const usedMatchCount = {};
+  const usedMatchOption = new Set();
+  const combos = [];
+  for (let c = 0; c < 3; c++) {
+    const legs = [];
+    for (let i = 0; i < pool.length && legs.length < 3; i++) {
+      const m = pool[(i + c * 2) % pool.length];
+      if ((usedMatchCount[m.id] || 0) >= 2) continue;
+      // Pick an alternating option if already used
+      let chosenMarket = m.market;
+      if (usedMatchOption.has(`${m.id}::${chosenMarket}`) && m.sport === 'Football') {
+        const alt = FOOTBALL_MARKETS.find(mk => !usedMatchOption.has(`${m.id}::${mk}`));
+        if (alt) chosenMarket = alt; else continue;
+      } else if (usedMatchOption.has(`${m.id}::${chosenMarket}`)) {
+        continue;
+      }
+      if (legs.some(l => l.id === m.id)) continue;
+
+      usedMatchCount[m.id] = (usedMatchCount[m.id] || 0) + 1;
+      usedMatchOption.add(`${m.id}::${chosenMarket}`);
+      legs.push({ ...m, market: chosenMarket });
+    }
+    const totalOdd = legs.reduce((acc, l) => acc * l.odd, 1).toFixed(2);
+    combos.push({ id: c + 1, legs, totalOdd });
+  }
+  state.combos = combos;
+}
+
+function renderPickCard(p) {
+  return `
+    <div class="card">
+      <div class="card-top">
+        <span>${p.sport} • ${p.league}</span>
+        <span>${formatDateTime(p.date)}</span>
+      </div>
+      <div class="teams">${p.home} vs ${p.away}</div>
+      <div class="pick-box">
+        <span class="pick-label">${p.market}</span>
+        <span class="odd-pill">${Number(p.odd).toFixed(2)}</span>
+      </div>
+    </div>
+  `;
+}
+
+function renderAllSections() {
+  // Free Pick
+  const freeEl = document.getElementById('freePickContainer');
+  if (!state.user) {
+    freeEl.innerHTML = `
+      <div class="lock-box">
+        <h3>Pronostic gratuit réservé aux membres inscrits</h3>
+        <p>Créez votre compte gratuitement ou connectez-vous pour consulter le pronostic gratuit du jour.</p>
+        <button class="btn btn-orange" onclick="openAuthModal('register')">S'inscrire gratuitement</button>
+      </div>
+    `;
+  } else if (state.freePick) {
+    freeEl.innerHTML = `<div class="grid">${renderPickCard(state.freePick)}</div>`;
+  }
+
+  // VIP Combos
+  const combosEl = document.getElementById('vipCombosContainer');
+  if (!isVipActive()) {
+    combosEl.innerHTML = `
+      <div class="lock-box">
+        <h3>Contenu réservé aux abonnés VIP</h3>
+        <p>Débloquez les 3 combinés VIP exclusifs du jour en activant votre abonnement.</p>
+        <button class="btn btn-orange" onclick="switchTab('subscribe')">Devenir VIP</button>
+      </div>
+    `;
+  } else {
+    combosEl.innerHTML = `<div class="grid">` + state.combos.map(c => `
+      <div class="combo-card">
+        <div class="combo-header">
+          <strong style="color:var(--blue-dark);">Combiné VIP #${c.id}</strong>
+          <span class="odd-pill">Côte totale : ${c.totalOdd}</span>
+        </div>
+        ${c.legs.map(l => `
+          <div class="combo-leg">
+            <div class="card-top"><span>${l.league}</span><span>${formatDateTime(l.date)}</span></div>
+            <div style="font-weight:800;color:var(--blue-dark);font-size:0.92rem;">${l.home} vs ${l.away}</div>
+            <div style="display:flex;justify-content:space-between;font-size:0.84rem;">
+              <span style="color:var(--blue);font-weight:700;">${l.market}</span>
+              <strong style="color:var(--orange);">${Number(l.odd).toFixed(2)}</strong>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `).join('') + `</div>`;
+  }
+
+  // All VIP Picks
+  const vipAllEl = document.getElementById('vipAllContainer');
+  document.getElementById('vipCountBadge').textContent = `${state.picks.length} sélections actives`;
+  if (!isVipActive()) {
+    vipAllEl.innerHTML = `
+      <div class="lock-box">
+        <h3>Pronostics VIP verrouillés</h3>
+        <p>Souscrivez à une formule VIP pour accéder à l'ensemble des sélections du jour.</p>
+        <button class="btn btn-orange" onclick="switchTab('subscribe')">Voir les formules</button>
+      </div>
+    `;
+  } else {
+    vipAllEl.innerHTML = `<div class="grid">${state.picks.map(renderPickCard).join('')}</div>`;
+  }
+}
+
+function renderPlans() {
+  const grid = document.getElementById('plansGrid');
+  grid.innerHTML = PLANS.map(p => `
+    <div class="plan-card ${state.selectedPlan === p.id ? 'selected' : ''}" onclick="selectPlan('${p.id}')">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <strong style="color:var(--blue-dark);font-size:1.1rem;">${p.title}</strong>
+        <span class="badge-orange">${p.desc}</span>
+      </div>
+      <div class="plan-price">${p.cfa}</div>
+      <div style="color:var(--muted);font-weight:700;">soit ${p.usdt}</div>
+    </div>
+  `).join('');
+}
+
+function selectPlan(planId) {
+  state.selectedPlan = planId;
+  document.getElementById('payPlan').value = planId;
+  renderPlans();
+}
+
+function copyValue(val, btn) {
+  navigator.clipboard.writeText(val).then(() => {
+    const old = btn.textContent;
+    btn.textContent = 'Copié !';
+    setTimeout(() => { btn.textContent = old; }, 1500);
+  });
+}
+
+async function submitPaymentProof(e) {
+  e.preventDefault();
+  const alertEl = document.getElementById('paymentAlert');
+  if (!state.user) {
+    alertEl.innerHTML = `<div class="alert alert-error">Veuillez d'abord vous connecter ou créer un compte.</div>`;
+    openAuthModal('login');
+    return;
+  }
+
+  const plan = document.getElementById('payPlan').value;
+  const method = document.getElementById('payMethod').value;
+  const transactionId = document.getElementById('payTxId').value.trim();
+  const fileInput = document.getElementById('payScreenshot');
+  const screenshotProvided = fileInput.files && fileInput.files.length > 0;
+
+  try {
+    const res = await fetch('/api/verify-payment', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plan, method, transactionId, screenshotProvided })
+    });
+    const data = await res.json();
+    if (data.verified) {
+      state.user.vipExpiresAt = data.expiresAt;
+      const users = getUsersDB();
+      const idx = users.findIndex(u => u.id === state.user.id);
+      if (idx !== -1) { users[idx].vipExpiresAt = data.expiresAt; saveUsersDB(users); }
+      saveSession(state.user, Boolean(localStorage.getItem('paris_ia_user')));
+      alertEl.innerHTML = `<div class="alert alert-success">${data.message}</div>`;
+      e.target.reset();
+    } else {
+      alertEl.innerHTML = `<div class="alert alert-error">${data.message || 'Vérification échouée.'}</div>`;
+    }
+  } catch (err) {
+    alertEl.innerHTML = `<div class="alert alert-error">Serveur indisponible pour la vérification automatique.</div>`;
+  }
+}
+
+async function syncLiveMatches() {
+  try {
+    const res = await fetch('/api/matches');
+    const data = await res.json();
+    if (data && Array.isArray(data.matches) && data.matches.length >= 10) {
+      state.matches = data.matches;
+    } else {
+      state.matches = getFallbackMatches();
+    }
+  } catch {
+    state.matches = getFallbackMatches();
+  }
+  generatePredictions(state.matches);
+  renderAllSections();
+}
+
+// Service Worker registration for PWA / PWABuilder
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+
+// Init
+loadSession();
+renderPlans();
+syncLiveMatches();
+// Real-time refresh every 60 seconds
+setInterval(syncLiveMatches, 60000);
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "name": "Paris+IA",
+  "short_name": "Paris+IA",
+  "description": "Application de pronostics sportifs intelligents en temps réel (Football, Basketball, Hockey sur glace).",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B3B8C",
+  "theme_color": "#0B3B8C",
+  "orientation": "portrait-primary",
+  "lang": "fr",
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
